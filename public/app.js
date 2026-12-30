@@ -233,6 +233,69 @@
     });
   }
 
+  // ---- 동네 찾기 도우미
+  var agent = null, waitingFor = null, loading = null;
+  function loadShops() {
+    if (window.SHOPS) return Promise.resolve();
+    if (!loading) loading = new Promise(function (ok) {
+      var s = el("script", { src: "shops.js" });
+      s.onload = ok;
+      s.onerror = function () { loading = null; s.remove(); ok(); };
+      document.head.append(s);
+    });
+    return loading;
+  }
+  function find(text) {
+    if (!text.trim()) { $("ftext").focus(); return; }
+    $("fout").replaceChildren(el("p", { class: "know" }, "조건을 확인하고 있어요."));
+    loadShops().then(function () {
+      var r;
+      if (agent && waitingFor === "ask") r = agent.answer(text);
+      else { agent = Agent.create(dongs, window.SHOPS); r = agent.start(text); }
+      showFind(r);
+    });
+  }
+  function showFind(r) {
+    var out = [], c = r.cond, know = [];
+    var join = function (g) { return g.map(function (x) { return x.label; }).join(", "); };
+    waitingFor = r.status === "ask" || r.status === "approve" ? r.status : null;
+    if (c.want.length || c.avoid.length || c.region) {
+      know.push("지역 ", el("b", {}, c.region ? c.region.label : "전국"));
+      if (c.want.length) know.push(" / 많으면 좋은 곳 ", el("b", {}, join(c.want)));
+      if (c.avoid.length) know.push(" / 적으면 좋은 곳 ", el("b", {}, join(c.avoid)));
+      out.push(el("p", { class: "know" }, know));
+    }
+    if (c.nodata.length && r.status !== "ask") out.push(el("p", { class: "know" }, c.nodata.join(", ") + " 정보는 가게 데이터에 없어서 빼고 찾았어요."));
+    if (c.unknown.length) out.push(el("p", { class: "know" }, "알아듣지 못한 말: " + c.unknown.join(", ")));
+    if (r.message) out.push(el("p", { class: "asks" }, r.message));
+    if (r.status === "approve") out.push(el("div", { class: "row" }, [btn("전국에서 찾기", function () { showFind(agent.approve(true)); }, "main-btn"), btn("그만 찾기", function () { showFind(agent.approve(false)); })]));
+    if (r.status === "done") {
+      out.push(el("p", { class: "asks" }, r.total > r.list.length ? "맞는 동네 " + num(r.total) + "곳 중 " + r.list.length + "곳을 추천해요" : "맞는 동네 " + r.total + "곳을 찾았어요"));
+      if (r.lowered) out.push(el("p", { class: "know" }, "맞는 곳이 적어서 기준을 전국 평균의 1.5배에서 1.2배로 낮췄어요."));
+      out.push(el("ul", { class: "finds" }, r.list.map(function (f) {
+        var line = function (m) { return el("li", {}, [m.label + " " + num(m.count) + "곳, 평균의 ", el("b", {}, (Math.round(m.ratio * 10) / 10) + "배")]); };
+        var t = Logic.title(f.d, types);
+        return el("li", {}, [el("div", { class: "sign", style: "background:" + colors[t.fam] }, [el("p", { class: "where" }, Logic.area(f.d)), el("h2", {}, f.d.name)]),
+          el("ul", {}, f.want.concat(f.avoid).map(line)), btn("이 동네 성격 보기", function () { choose(f.d); })]);
+      })));
+      if (r.list.length > 1) out.push(el("div", { class: "row" }, btn(r.list[0].d.name + (hasFinal(r.list[0].d.name) ? "과 " : "와 ") + r.list[1].d.name + " 비교하기", function () {
+        var p = Agent.create(dongs, window.SHOPS).compare(r.list[0].d.id, r.list[1].d.id).pair;
+        if (p) { state.a = p.a; state.b = p.b; state.asking = false; render(true); window.scrollTo(0, 0); }
+      })));
+      out.push(el("p", { class: "note" }, DATA.asOf + " 상가정보 기준이에요. 폐업했거나 새로 생긴 가게는 다를 수 있어요."));
+    }
+    if (r.search) out.push(el("div", { class: "row" }, btn("동네 이름으로 찾기", function () { window.scrollTo(0, 0); input.focus(); })));
+    if (r.log.length) out.push(el("details", { class: "steps" }, [el("summary", {}, "도우미가 한 일 (도구 " + r.calls + "번)"), el("ol", {}, r.log.map(function (s) { return el("li", {}, s.tool + ": " + s.note); }))]));
+    $("fout").replaceChildren.apply($("fout"), out);
+    $("ftext").placeholder = r.status === "ask" ? "예: 카페, 서점" : "예: 대구에서 카페 많고 조용한 동네";
+    if (r.status === "ask") { $("ftext").value = ""; $("ftext").focus(); }
+  }
+  function hasFinal(w) { return (w.charCodeAt(w.length - 1) - 0xac00) % 28 > 0; }
+  $("fform").addEventListener("submit", function (e) { e.preventDefault(); find($("ftext").value); });
+  ["대구에서 카페 많고 조용한 동네", "서울에서 서점 많은 동네", "공부하기 좋은 동네"].forEach(function (t) {
+    $("fchips").append(btn(t, function () { waitingFor = null; $("ftext").value = t; find(t); }));
+  });
+
   // ---- 시작
   $("chips").append("구경하기", chip("하양읍", "경산시"), chip("범어4동", "수성구"), chip("서교동", "마포구"), chip("우1동", "해운대구"),
     btn("아무 데나", function () { var pool = dongs.filter(function (d) { return d.n >= 500; }); choose(pool[Math.floor(Math.random() * pool.length)]); }));

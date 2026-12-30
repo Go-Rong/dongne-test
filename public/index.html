@@ -27,6 +27,15 @@
     </div>
     <div id="chips"></div>
   </section>
+  <section id="finder" aria-labelledby="ftitle">
+    <h2 id="ftitle">동네 이름을 모른다면, 조건으로 찾기</h2>
+    <form id="fform">
+      <input id="ftext" type="text" maxlength="100" autocomplete="off" enterkeyhint="search" aria-labelledby="ftitle" placeholder="예: 대구에서 카페 많고 조용한 동네">
+      <button type="submit" class="main-btn">동네 찾기</button>
+    </form>
+    <div id="fchips"></div>
+    <div id="fout" aria-live="polite"></div>
+  </section>
   <div id="body">
     <section id="result" aria-live="polite"></section>
     <section id="mapbox" aria-label="지도">
@@ -39,6 +48,7 @@
 <footer id="foot"></footer>
 <script src="data.js"></script>
 <script src="logic.js"></script>
+<script src="agent.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

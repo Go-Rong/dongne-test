@@ -134,7 +134,10 @@ def main():
         "items": list(ITEMS.values()), "sggs": sggs, "rows": rows,
     }
     p = ROOT / "public/data.js"
-    p.write_text("// scripts/build.py가 만든 파일. 직접 고치지 않는다.\nvar DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf8")
+    p.write_text("// scripts/build.py가 만든 파일. 직접 고치지 않는다.\nvar DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf8", newline="\n")
+    # 동네 찾기 도우미가 쓰는 업종별 가게 수. 도우미를 쓸 때만 불러온다
+    shops = {"items": list(ITEMS.values()), "share": [float(f"{ishare[c]:.4g}") for c in ITEMS], "rows": [[counts[d].get(c, 0) for c in ITEMS] for d in order]}
+    (ROOT / "public/shops.js").write_text("// scripts/build.py가 만든 파일. 직접 고치지 않는다.\nvar SHOPS = " + json.dumps(shops, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf8", newline="\n")
     print(f"{len(rows)}곳, {p.stat().st_size/1024:.0f}KB, 성격 없음 {sum(not r[6] for r in rows)}곳")
     if "-v" in sys.argv:
         for t in TYPES:
