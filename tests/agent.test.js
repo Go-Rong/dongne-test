@@ -62,7 +62,7 @@ test("문장 이해", () => {
   e("술집이랑 노래방 없는 동네", { a: ["술집", "노래방"] });
   e("술집 말고 카페 많은 곳", { w: ["카페"], a: ["술집"] });
   e("미술 학원 많은 동네", { w: ["미술 학원"] });
-  e("고양이 키우기 좋은 동네", { w: ["반려동물 용품점, 동물병원"], u: ["키우기"] });
+  e("고양이 키우기 좋은 동네", { w: ["반려동물 용품점, 동물병원"] });
   e("고양에서 서점 많은 동네", { r: "고양", w: ["서점"] });
   e("광주 치킨집", { r: "광주", w: ["치킨집"] });
   e("우주선 많은 동네", { u: ["우주선"] });
@@ -71,4 +71,23 @@ test("사전의 업종 이름이 자료와 같다", () => {
   assert.deepEqual(Object.keys(A.TERMS).sort(), [...S.items].sort());
   for (const m of A.MOODS) for (const i of m.items) assert.ok(S.items.includes(i), i);
   assert.equal(S.rows.length, all.length);
+});
+test("띄어 쓴 글자를 운동으로 잘못 읽지 않는다", () => {
+  assert.deepEqual(read("약국 가까운 동네").w, ["약국"]); assert.ok(!read("시끄러운 동네").w.join().includes("헬스장"));
+  assert.match(read("운동하기 좋은 동네").w[0], /헬스장/); assert.deepEqual(read("미술 학원 많은 동네").w, ["미술 학원"]);
+});
+test("피할 것만 있어도 찾는다", () => {
+  const [r] = go("대구에서 조용한 동네");
+  assert.equal(r.status, "done"); assert.equal(r.list.length, 3); assert.ok(r.list.every((x) => x.d.sido === "대구" && x.avoid[0].ratio <= 1));
+});
+test("동 이름을 적으면 그 시군구에서 찾는다", () => {
+  assert.equal(read("하양 카페").r, "경산시(하양읍)"); assert.equal(read("하양읍 근처 카페 많은 동네").r, "경산시(하양읍)");
+  assert.equal(read("홍대 술집").r, "마포구(서교동)"); assert.equal(read("대구 동성로 카페").r.split("(")[0], "중구");
+  assert.ok(go("하양 카페")[0].list.every((x) => x.d.gu === "경산시"));
+});
+test("흔한 말을 알아듣는다", () => {
+  for (const q of ["맛집 많은 동네", "병원 많은 동네", "음식점 많은 동네", "아이 키우기 좋은 동네", "놀기 좋은 동네", "데이트하기 좋은 동네", "젊은 동네", "조용하고 살기 좋은 동네"]) assert.equal(go(q)[0].status, "done", q);
+});
+test("기준을 넘는 곳이 없으면 그나마 많은 곳을 보여 준다", () => {
+  const [r] = go("강남구 카페"); assert.equal(r.status, "approve"); assert.equal(r.list.length, 3); assert.ok(r.list.every((x) => x.d.gu === "강남구"));
 });

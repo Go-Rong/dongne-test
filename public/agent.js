@@ -7,8 +7,8 @@ var Agent = (function () {
   // 업종을 부르는 말. 화면 이름(열쇠)은 SHOPS.items와 같아야 한다
   var TERMS = {
     "카페": "카페 커피숍 커피", "치킨집": "치킨 통닭", "빵집": "빵집 베이커리 제과점 빵", "피자집": "피자", "분식집": "분식 떡볶이 김밥", "버거집": "버거 햄버거", "마라탕집": "마라탕 훠궈",
-    "중국집": "중국집 중식 짜장면", "쌀국수집": "쌀국수 베트남", "초밥·횟집": "초밥 횟집 스시", "곱창집": "곱창 막창", "돼지고깃집": "돼지고기 돼지고깃집 삼겹살 고깃집 고기집", "소고깃집": "소고기 소고깃집 한우",
-    "국숫집": "국수 국숫집 칼국수", "국밥·찌개집": "국밥 찌개", "호프집": "호프집 호프 맥주", "술집": "술집 주점 포차", "떡집": "떡집", "빙수·아이스크림집": "빙수 아이스크림", "족발·보쌈집": "족발 보쌈",
+    "중국집": "중국집 중식 짜장면", "쌀국수집": "쌀국수 베트남", "초밥·횟집": "초밥 횟집 스시 일식", "곱창집": "곱창 막창", "돼지고깃집": "돼지고기 돼지고깃집 삼겹살 고깃집 고기집", "소고깃집": "소고기 소고깃집 한우",
+    "국숫집": "국수 국숫집 칼국수", "국밥·찌개집": "국밥 찌개", "호프집": "호프집 호프 맥주", "술집": "술집 주점 포차 이자카야", "떡집": "떡집", "빙수·아이스크림집": "빙수 아이스크림", "족발·보쌈집": "족발 보쌈",
     "노래방": "노래방 코인노래방", "PC방": "pc방 피시방 피씨방", "당구장": "당구장 당구", "볼링장": "볼링장 볼링", "골프 연습장": "골프", "헬스장": "헬스장 헬스 피트니스", "독서실·스터디카페": "독서실 스터디카페 스터디",
     "복권 판매점": "복권 로또", "입시·교과 학원": "입시학원 교과학원 수학학원 영어학원 학원", "음악 학원": "음악학원 피아노학원 피아노", "미술 학원": "미술학원", "태권도·무술 학원": "태권도", "요가·필라테스": "요가 필라테스",
     "미용실": "미용실 헤어샵", "네일숍": "네일숍 네일샵 네일", "세탁소": "세탁소", "셀프 빨래방": "빨래방 코인빨래방", "목욕탕": "목욕탕 사우나 찜질방", "자동차 정비소": "정비소 카센터", "세차장": "세차장 세차",
@@ -20,20 +20,28 @@ var Agent = (function () {
   var MOODS = [
     { words: "조용 한적 시끄럽지", avoid: true, items: ["술집", "호프집", "노래방"] },
     { words: "공부 모범생", items: ["입시·교과 학원", "독서실·스터디카페"] },
+    { words: "맛집 음식점 식당 밥집 먹거리 먹을곳 먹을데", name: "음식점", items: ["국밥·찌개집", "국숫집", "분식집", "중국집", "돼지고깃집", "소고깃집", "초밥·횟집", "치킨집", "피자집", "쌀국수집"] },
+    { words: "병원 의원", name: "병원(치과, 한의원, 피부과, 성형외과)", items: ["치과", "한의원", "피부과·비뇨기과", "성형외과"] },
+    { words: "아이키우 애키우 아기키우 육아 아이들 키즈", name: "아이 학원(음악, 미술, 태권도)", items: ["음악 학원", "미술 학원", "태권도·무술 학원"] },
+    { words: "놀거리 놀기 놀만한 놀곳 번화가 시끌벅적 시끄러운 북적 핫플 젊은 대학가", name: "놀 곳(술집, 노래방, PC방, 당구장)", items: ["술집", "노래방", "PC방", "당구장"] },
+    { words: "데이트 감성 힙한 분위기좋은", name: "카페, 꽃집, 사진관", items: ["카페", "꽃집", "사진관"] },
     { words: "운동", items: ["헬스장", "요가·필라테스", "골프 연습장"] },
     { words: "밤늦게 술마시 올빼미", items: ["술집", "호프집", "노래방"] },
     { words: "강아지 고양이 반려견 반려동물 집사", items: ["반려동물 용품점", "동물병원"] },
     { words: "자취 혼자살", items: ["편의점", "셀프 빨래방"] },
     { words: "디저트", items: ["카페", "빵집", "빙수·아이스크림집"] },
     { words: "쇼핑 패셔니스타", items: ["여성 옷가게", "금은방"] },
-    { words: "장보기 장보", items: ["정육점", "과일·채소 가게", "반찬 가게"] },
+    { words: "장보기 장보 시장", items: ["정육점", "과일·채소 가게", "반찬 가게"] },
     { words: "야식", items: ["치킨집", "피자집", "족발·보쌈집"] },
     { words: "멋쟁이 뷰티", items: ["미용실", "네일숍"] },
     { words: "여행", items: ["모텔·여관", "펜션"] },
   ];
-  var NODATA = [["집값", /집값|월세|전세|시세|땅값|싸고|싼|저렴/], ["치안", /치안|안전|범죄/], ["교통", /교통|지하철|역세권|버스|주차/], ["학군", /학군/], ["자연환경", /공기|공원|바다|날씨|산책/], ["맛 평가", /맛집|맛있|평점/]];
-  var FILLER = /^(내|제|나|저|우리|동네|동네를|동네가|곳|곳을|데|지역|마을|좀|더|그냥|어디|어디야|어디가|전국|전국에서|아무|괜찮은|그리고|하고|이랑|또|및|등|중에|중에서|근처|주변|가게|가게가|가게는|찾.*|추천.*|알려.*|보여.*|줘.*|주세요.*|해줘|많.*|적.*|없.*|있.*|좋.*|싫.*|싶.*|살기|살|별로|말고|빼고|피하.*|않은|아닌|원해.*|가고|놀기|하기|사는|위한|수|꼭)[.?!]*$/;
+  var NODATA = [["집값", /집값|월세|전세|시세|땅값|싸고|싼|저렴/], ["치안", /치안|안전|범죄/], ["교통", /교통|지하철|역세권|버스|주차/], ["학군", /학군/], ["자연환경", /공기|공원|바다|날씨|산책/], ["맛 평가", /맛집|맛있|평점/], ["마트", /마트|슈퍼/], ["은행", /은행/], ["영화관", /영화관/], ["학교", /학교/]];
+  var FILLER = /^(내|제|나|저|우리|동네|동네를|동네가|곳|곳을|데|지역|마을|좀|더|그냥|어디|어디야|어디가|전국|전국에서|아무|괜찮은|그리고|하고|이랑|또|및|등|중에|중에서|근처|주변|가게|가게가|가게는|찾.*|추천.*|알려.*|보여.*|줘.*|주세요.*|해줘|많.*|적.*|없.*|있.*|좋.*|싫.*|싶.*|살기|살|별로|말고|빼고|피하.*|않은|아닌|원해.*|가고|가까운|키우기|다니기|하기|사는|위한|수|꼭)[.?!]*$/;
   var AFTER = "(?=$|\\s|[,.?!]|에서|에|의|시|군|구|쪽|근처|은|는|로|이나|나|랑|하고)";
+
+  // 자료의 동 이름과 다르게 부르는 곳
+  var NICK = { "홍대": "서교동", "건대": "화양동", "강남역": "역삼1동", "대학로": "혜화동", "가로수길": "신사동", "경리단길": "이태원2동" };
 
   function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
@@ -56,17 +64,43 @@ var Agent = (function () {
     dongs.forEach(function (d) { valid[d.sido + "|" + d.gu] = true; });
     var terms = [];
     Object.keys(TERMS).forEach(function (name) { TERMS[name].split(" ").forEach(function (w) { terms.push({ w: w, label: name, items: [name] }); }); });
-    MOODS.forEach(function (m) { m.words.split(" ").forEach(function (w) { terms.push({ w: w, label: m.items.join("·").length > 14 && !m.avoid ? w + "(" + m.items.join(", ") + ")" : m.items.join(", "), items: m.items, avoid: m.avoid, mood: true }); }); });
+    MOODS.forEach(function (m) { m.words.split(" ").forEach(function (w) { terms.push({ w: w, label: m.name ? m.name : m.items.join("·").length > 14 && !m.avoid ? w + "(" + m.items.join(", ") + ")" : m.items.join(", "), items: m.items, avoid: m.avoid, mood: true }); }); });
     terms.sort(function (a, b) { return b.w.length - a.w.length; });
     // "미술 학원"처럼 띄어 써도 찾도록 글자 사이 빈칸을 허용한다
-    terms.forEach(function (t) { t.re = new RegExp(t.w.split("").map(esc).join("\\s?"), "i"); });
+    terms.forEach(function (t) { t.re = new RegExp(t.w.split("").map(esc).join("\\s?"), "ig"); });
+    // 빈칸을 건너뛴 말은 낱말의 처음에서 시작할 때만 인정한다 ("가까운 동네"는 "운동"이 아니다)
+    function match(t, s) {
+      var m; t.re.lastIndex = 0;
+      while ((m = t.re.exec(s))) { if (!/\s/.test(m[0]) || m.index === 0 || /\s/.test(s[m.index - 1])) return m; t.re.lastIndex = m.index + 1; }
+      return null;
+    }
+
+    // 동 이름표: 하양읍, 하양, 동성로(법정동). 같은 이름이 여럿이면 가게가 많은 곳을 고른다
+    var places = {};
+    dongs.forEach(function (d) {
+      var add = function (w) { if (w.length >= 2) (places[w] = places[w] || []).push(d); };
+      [d.name].concat(d.alias || []).forEach(function (n) {
+        var bare = n.replace(/\d+(가|동)?$/, "").replace(/제?\d+동$/, "동"), stem = bare.replace(/[읍면동]$/, "");
+        [n, bare, stem].filter(function (w, i, a) { return a.indexOf(w) === i; }).forEach(add);
+      });
+    });
+    function placeOf(word, region) {
+      var w = word.replace(/[,.?!]+$/, ""), tries = [w, w.replace(/(에서|에는|에|근처|주변|쪽|역|의|은|는)$/, "")], hit = null;
+      tries.some(function (t) {
+        t = NICK[t] || t;
+        var list = Object.prototype.hasOwnProperty.call(places, t) ? places[t].filter(function (d) { return !region || region.keys.indexOf(d.sido + "|" + d.gu) >= 0; }) : [];
+        hit = list.sort(function (a, b) { return b.n - a.n; })[0] || null;
+        return hit;
+      });
+      return hit;
+    }
 
     function read_conditions(text) {
       if (typeof text !== "string") throw new Error("문장이 아닙니다");
-      var src = text.normalize("NFC").slice(0, LIMIT.text), rest = src, places = [], hits = [], m;
+      var src = text.normalize("NFC").slice(0, LIMIT.text), rest = src, found = [], hits = [], m;
       var blank = function (at, len) { rest = rest.slice(0, at) + new Array(len + 1).join("\u0001") + rest.slice(at + len); };
-      regions.forEach(function (r) { while ((m = r.re.exec(rest))) { places.push(r); blank(m.index + m[1].length, r.word.length); } });
-      terms.forEach(function (t) { while ((m = t.re.exec(rest))) { hits.push({ at: m.index, end: m.index + m[0].length, t: t }); blank(m.index, m[0].length); } });
+      regions.forEach(function (r) { while ((m = r.re.exec(rest))) { found.push(r); blank(m.index + m[1].length, r.word.length); } });
+      terms.forEach(function (t) { while ((m = match(t, rest))) { hits.push({ at: m.index, end: m.index + m[0].length, t: t }); blank(m.index, m[0].length); } });
       hits.sort(function (a, b) { return a.at - b.at; });
       // 뒤에서부터 "많은/없는"을 읽는다. "술집이랑 노래방 없는"은 둘 다 피할 것
       var next = false;
@@ -79,19 +113,22 @@ var Agent = (function () {
         next = hits[i].no;
       }
       var region = null, nodata = [];
-      if (places.length) {
-        var both = Object.keys(places[0].set).filter(function (k) { return places.every(function (p) { return p.set[k]; }); });
-        if (!both.length) places.forEach(function (p) { Object.keys(p.set).forEach(function (k) { if (both.indexOf(k) < 0) both.push(k); }); });
-        region = { label: places.sort(function (a, b) { return src.indexOf(a.word) - src.indexOf(b.word); }).map(function (p) { return p.word; }).join(" "), keys: both };
+      if (found.length) {
+        var both = Object.keys(found[0].set).filter(function (k) { return found.every(function (p) { return p.set[k]; }); });
+        if (!both.length) found.forEach(function (p) { Object.keys(p.set).forEach(function (k) { if (both.indexOf(k) < 0) both.push(k); }); });
+        region = { label: found.sort(function (a, b) { return src.indexOf(a.word) - src.indexOf(b.word); }).map(function (p) { return p.word; }).join(" "), keys: both };
       }
-      NODATA.forEach(function (n) { if (n[1].test(rest)) nodata.push(n[0]); });
-      var unknown = [], at = 0;
+      NODATA.forEach(function (n) { if (n[1].test(rest) || (n[0] === "맛 평가" && n[1].test(src))) nodata.push(n[0]); });
+      var unknown = [], at = 0, place = null;
       rest.split(/(\s+)/).forEach(function (w) {
-        if (w.trim() && w.indexOf("\u0001") < 0 && !FILLER.test(w) && !NODATA.some(function (n) { return n[1].test(w); })) unknown.push(src.substr(at, w.length));
+        if (w.trim() && w.indexOf("\u0001") < 0 && !FILLER.test(w) && !NODATA.some(function (n) { return n[1].test(w); })) {
+          var p = !place && placeOf(w, region);
+          if (p) { place = p; region = { label: p.gu + "(" + p.name + ")", keys: [p.sido + "|" + p.gu] }; } else unknown.push(src.substr(at, w.length));
+        }
         at += w.length;
       });
       var uniq = function (no) { var seen = {}; return hits.filter(function (h) { return !!h.no === no && !seen[h.t.label] && (seen[h.t.label] = true); }).map(function (h) { return { label: h.t.label, items: h.t.items }; }); };
-      return { region: region, want: uniq(false), avoid: uniq(true), nodata: nodata, unknown: unknown };
+      return { region: region, want: uniq(false), avoid: uniq(true), nodata: nodata, unknown: unknown, place: place };
     }
 
     function measure(i, group) {
@@ -100,21 +137,24 @@ var Agent = (function () {
       return { label: group.label, count: n, ratio: n / dongs[i].n / p };
     }
     function find_dongs(q) {
-      if (!q.want.length) throw new Error("원하는 업종이 없습니다");
+      if (!q.want.length && !q.avoid.length) throw new Error("조건이 없습니다");
       if (q.bar !== BAR && q.bar !== LOW) throw new Error("허용하지 않는 기준입니다");
       q.want.concat(q.avoid).forEach(function (g) { g.items.forEach(function (n) { if (items.indexOf(n) < 0) throw new Error("없는 업종입니다: " + n); }); });
       if (q.region) q.region.keys.forEach(function (k) { if (!valid[k]) throw new Error("없는 지역입니다: " + k); });
-      var out = [];
+      var out = [], near = [];
       dongs.forEach(function (d, i) {
         if (d.n < MIN_SIZE || (q.region && q.region.keys.indexOf(d.sido + "|" + d.gu) < 0)) return;
         var want = q.want.map(function (g) { return measure(i, g); });
-        if (!want.every(function (w) { return w.count >= MIN_SHOPS && w.ratio >= q.bar; })) return;
+        if (!want.every(function (w) { return w.count >= MIN_SHOPS; })) return;
         var avoid = q.avoid.map(function (g) { return measure(i, g); });
         if (!avoid.every(function (a) { return a.ratio <= 1; })) return;
-        out.push({ d: d, want: want, avoid: avoid, score: want.reduce(function (s, w) { return s + w.ratio; }, 0) / want.length });
+        var mean = function (g) { return g.reduce(function (s, w) { return s + w.ratio; }, 0) / g.length; };
+        // 원하는 것 없이 피할 것만 있으면 그것이 가장 적은 곳이 먼저
+        (want.every(function (w) { return w.ratio >= q.bar; }) ? out : near).push({ d: d, want: want, avoid: avoid, score: want.length ? mean(want) : -mean(avoid) });
       });
-      out.sort(function (a, b) { return b.score - a.score; });
-      return { total: out.length, list: out.slice(0, SHOW) };
+      var by = function (a, b) { return b.score - a.score || b.d.n - a.d.n; };
+      out.sort(by); near.sort(by);
+      return { total: out.length, list: out.slice(0, SHOW), near: near.slice(0, SHOW) };
     }
     function compare_dongs(q) {
       var a = dongs.filter(function (d) { return d.id === q.a; })[0], b = dongs.filter(function (d) { return d.id === q.b; })[0];
@@ -128,7 +168,7 @@ var Agent = (function () {
   function create(dongs, shops, options) {
     options = options || {};
     var now = options.now || Date.now, tools = null, log = [], calls = 0, asked = 0, spent = 0, began = 0, lowered = false, status = null;
-    var cond = { region: null, want: [], avoid: [], nodata: [], unknown: [] };
+    var cond = { region: null, want: [], avoid: [], nodata: [], unknown: [], place: null };
     try { tools = options.tools || buildTools(dongs, shops); } catch (e) { tools = null; }
 
     function Stop(why) { this.why = why; }
@@ -162,23 +202,23 @@ var Agent = (function () {
       if (c.region) cond.region = c.region;
       var has = function (list, g) { return list.some(function (x) { return x.label === g.label; }); };
       ["want", "avoid"].forEach(function (k) { c[k].forEach(function (g) { if (!has(cond.want, g) && !has(cond.avoid, g)) cond[k].push(g); }); });
-      cond.nodata = c.nodata; cond.unknown = c.unknown;
-      if (cond.want.length) return search(BAR);
+      cond.nodata = c.nodata; cond.unknown = c.unknown; if (c.place) cond.place = c.place;
+      if (cond.want.length || cond.avoid.length) return search(BAR);
       if (asked >= LIMIT.questions) return result("stop", { message: "원하는 가게를 알 수 없어서 멈췄어요.", search: true });
       asked++;
       var q = c.nodata.length ? c.nodata.join(", ") + " 정보는 가게 데이터에 없어요. 대신 어떤 가게가 많으면 좋을까요?"
-        : cond.avoid.length ? "피하고 싶은 것은 알겠어요. 그럼 어떤 가게가 많으면 좋을까요?" : "어떤 가게가 많은 동네를 찾을까요?";
+        : cond.region ? cond.region.label + "에서 어떤 가게가 많은 동네를 찾을까요?" : "어떤 가게가 많은 동네를 찾을까요?";
       return result("ask", { message: q });
     }
     function search(bar) {
       var where = cond.region ? cond.region.label : "전국";
-      var r = call("find_dongs", { region: cond.region, want: cond.want, avoid: cond.avoid, bar: bar }, function (r) { return where + "에서 전국 평균의 " + bar + "배 이상인 곳: " + r.total + "곳"; });
-      if (r.total < SHOW && !lowered) { lowered = true; return calls < LIMIT.calls ? search(LOW) : finish(r, bar); }
+      var r = call("find_dongs", { region: cond.region, want: cond.want, avoid: cond.avoid, bar: bar }, function (r) { return where + (cond.want.length ? "에서 전국 평균의 " + bar + "배 이상인 곳: " : "에서 피할 가게가 전국 평균보다 적은 곳: ") + r.total + "곳"; });
+      if (r.total < SHOW && !lowered && cond.want.length) { lowered = true; return calls < LIMIT.calls ? search(LOW) : finish(r, bar); }
       return finish(r, bar);
     }
     function finish(r, bar) {
       if (r.total) return result("done", { list: r.list, total: r.total, bar: bar });
-      if (cond.region && calls < LIMIT.calls) return result("approve", { message: cond.region.label + "에는 맞는 동네가 없어요. 전국에서 찾아볼까요?" });
+      if (cond.region && calls < LIMIT.calls) return result("approve", { list: r.near || [], message: r.near && r.near.length ? cond.region.label + "에는 전국 평균보다 유난히 많은 곳이 없어요. 그나마 많은 곳은 아래와 같아요. 전국에서도 찾아볼까요?" : cond.region.label + "에는 맞는 동네가 없어요. 전국에서 찾아볼까요?" });
       return result("stop", { message: "조건에 맞는 동네를 찾지 못했어요. 조건을 줄여 보세요." });
     }
     return {

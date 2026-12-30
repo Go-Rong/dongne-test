@@ -275,16 +275,20 @@
     if (c.unknown.length) out.push(el("p", { class: "know" }, "알아듣지 못한 말: " + c.unknown.join(", ")));
     if (r.message) out.push(el("p", { class: "asks" }, r.message));
     if (r.status === "approve") out.push(el("div", { class: "row" }, [btn("전국에서 찾기", function () { showFind(agent.approve(true)); }, "main-btn"), btn("그만 찾기", function () { showFind(agent.approve(false)); })]));
-    if (r.status === "done") {
-      out.push(el("p", { class: "asks" }, r.total > r.list.length ? "맞는 동네 " + num(r.total) + "곳 중 " + r.list.length + "곳을 추천해요" : "맞는 동네 " + r.total + "곳을 찾았어요"));
-      if (r.lowered) out.push(el("p", { class: "know" }, "맞는 곳이 적어서 기준을 전국 평균의 1.5배에서 1.2배로 낮췄어요."));
+    if (r.status === "ask") {
+      out.push(el("div", { class: "row" }, ["카페", "음식점", "술집", "학원", "병원", "헬스장", "조용한 곳"].map(function (t) { return btn(t, function () { find(t); }); })));
+      if (c.place) out.push(el("div", { class: "row" }, btn(c.place.name + " 성격 보기", function () { choose(c.place); }, "main-btn")));
+    }
+    if (r.list.length) {
+      if (r.status === "done") out.push(el("p", { class: "asks" }, r.total > r.list.length ? "맞는 동네 " + num(r.total) + "곳 중 " + r.list.length + "곳을 추천해요" : "맞는 동네 " + r.total + "곳을 찾았어요"));
+      if (r.lowered && r.status === "done") out.push(el("p", { class: "know" }, "맞는 곳이 적어서 기준을 전국 평균의 1.5배에서 1.2배로 낮췄어요."));
       out.push(el("ul", { class: "finds" }, r.list.map(function (f) {
         var line = function (m) { return el("li", {}, [m.label + " " + num(m.count) + "곳, 평균의 ", el("b", {}, (Math.round(m.ratio * 10) / 10) + "배")]); };
         var t = Logic.title(f.d, types);
         return el("li", {}, [el("div", { class: "sign", style: "background:" + colors[t.fam] }, [el("p", { class: "where" }, Logic.area(f.d)), el("h2", {}, f.d.name)]),
           el("ul", {}, f.want.concat(f.avoid).map(line)), btn("이 동네 성격 보기", function () { choose(f.d); })]);
       })));
-      if (r.list.length > 1) out.push(el("div", { class: "row" }, btn(r.list[0].d.name + (hasFinal(r.list[0].d.name) ? "과 " : "와 ") + r.list[1].d.name + " 비교하기", function () {
+      if (r.status === "done" && r.list.length > 1) out.push(el("div", { class: "row" }, btn(r.list[0].d.name + (hasFinal(r.list[0].d.name) ? "과 " : "와 ") + r.list[1].d.name + " 비교하기", function () {
         var p = Agent.create(dongs, window.SHOPS).compare(r.list[0].d.id, r.list[1].d.id).pair;
         if (p) { state.a = p.a; state.b = p.b; state.asking = false; render(true); window.scrollTo(0, 0); }
       })));
@@ -298,7 +302,7 @@
   }
   function hasFinal(w) { return (w.charCodeAt(w.length - 1) - 0xac00) % 28 > 0; }
   $("fform").addEventListener("submit", function (e) { e.preventDefault(); find($("ftext").value); });
-  ["대구에서 카페 많고 조용한 동네", "서울에서 서점 많은 동네", "공부하기 좋은 동네"].forEach(function (t) {
+  ["대구에서 카페 많고 조용한 동네", "홍대 근처 술집", "공부하기 좋은 동네"].forEach(function (t) {
     $("fchips").append(btn(t, function () { waitingFor = null; $("ftext").value = t; find(t); }));
   });
 
