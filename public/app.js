@@ -30,6 +30,8 @@
     input.setAttribute("aria-activedescendant", "opt" + i);
     list.children[i].scrollIntoView({ block: "nearest" });
   }
+  // 동네가 없고 사람 이름처럼 보이면 간판 찾기로 이어 준다
+  function asName() { return NameLogic.parse(input.value).name; }
   function suggest() {
     found = Logic.search(dongs, input.value, 30);
     if (!input.value.trim()) return closeList();
@@ -38,7 +40,7 @@
       li.addEventListener("mousedown", function (e) { e.preventDefault(); });
       li.addEventListener("click", function () { choose(f.d); });
       return li;
-    }) : [el("li", { class: "empty" }, "찾는 동네가 없어요. 시·군·구 이름이나 주소에 쓰는 동 이름으로 찾아보세요.")]);
+    }) : [el("li", { class: "empty" }, asName() ? el("a", { href: nameUrl(asName()) }, "그런 동네는 없어요. '" + asName() + "' 이름이 걸린 간판을 찾아볼까요?") : "찾는 동네가 없어요. 시·군·구 이름이나 주소에 쓰는 동 이름으로 찾아보세요.")]);
     list.hidden = false; input.setAttribute("aria-expanded", "true"); list.scrollTop = 0;
     if (found.length) mark(0);
   }
@@ -48,6 +50,7 @@
   input.addEventListener("keydown", function (e) {
     if (e.isComposing) return;
     if (e.key === "Escape") return closeList();
+    if (!list.hidden && !found.length && e.key === "Enter" && asName()) { location.href = nameUrl(asName()); return; }
     if (list.hidden || !found.length) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); mark((cur + (e.key === "ArrowDown" ? 1 : -1) + found.length) % found.length); }
     if (e.key === "Enter") { e.preventDefault(); choose(found[cur].d); }
@@ -77,6 +80,7 @@
       ]);
     }));
   }
+  function nameUrl(n) { return "name.html#" + encodeURIComponent(n); }
   function go(label, d) { return el("button", { type: "button", class: "go", on: function () { choose(d); } }, [el("small", {}, label), full(d)]); }
 
   function renderOne(d) {
@@ -86,6 +90,8 @@
     if (d.hi.length || d.top.length) sheet.append(el("p", { class: "note key" }, "전국 평균. 가게 100곳 중 몇 곳인지로 비교해요."));
     if (d.none >= 0) sheet.append(el("p", { class: "note" }, "이만한 동네면 있을 법한데 데이터에 없는 곳: " + DATA.items[d.none]));
     if (d.twin >= 0) sheet.append(el("h3", {}, "다른 지역에서 찾은 인연"), el("div", { class: "row" }, [go("가장 닮은 동네", dongs[d.twin]), go("정반대 동네", dongs[d.anti])]));
+    var names = window.DONG_NAMES && DONG_NAMES[d.id];
+    if (names) sheet.append(el("h3", {}, "간판에 자주 보이는 이름"), el("div", { class: "row" }, names.map(function (n) { return el("a", { class: "namesign", href: nameUrl(n[0]) }, [n[0], el("small", {}, n[1] + "곳")]); })));
     var msg = el("p", { class: "note", role: "status" });
     sheet.append(el("div", { class: "row", style: "margin-top:24px" }, [
       btn("다른 동네와 대결하기", ask, "main-btn"), btn("카드 이미지 저장", function () { saveCard(d, msg); }), btn("링크 복사", function () { copyLink(msg); }),

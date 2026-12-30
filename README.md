@@ -16,15 +16,24 @@
 
 도구는 한 번에 5회, 3초까지만 씁니다. 코드는 `public/agent.js`, 테스트는 `tests/agent.test.js`에 있습니다.
 
+## 내 이름 간판
+
+`name.html`에서 이름을 찾으면 그 이름이 걸린 간판 수, 많이 하는 장사, 많은 동네를 알려 줍니다. 동네를 누르면 그 동네 성격으로, 동네 결과의 이름을 누르면 이름 결과로 이어집니다. 전에 따로 있던 "내 이름 간판 찾기"를 합친 것입니다.
+
+- 간판의 낱말이 그 이름으로 시작하면 셉니다. `김영희헤어`처럼 성 뒤에 이름과 업종이 오는 간판도 셉니다.
+- `정수기`처럼 다른 말인 경우와 동네 이름을 딴 간판은 뺍니다. 규칙으로 고르기 때문에 이름이 아닌 간판이 조금 섞입니다.
+- 순위와 "간판에 자주 보이는 이름"은 `scripts/names.py`의 흔한 이름만 비교합니다. 동네에는 간판이 2곳 이상이고 전국 평균의 2배 이상인 이름만 나옵니다.
+
 ## 데이터 갱신
 
 ```bash
 python -I scripts/count.py 받은파일.zip data/agg.json   # 전국 집계
 python -I scripts/build.py                              # 성격 계산, public/data.js 생성
+python -I scripts/build_names.py 받은파일.zip            # 이름별 간판, public/names/ 생성
 node --test tests/*.test.js
 ```
 
-성격과 문구는 `scripts/build.py`의 `TYPES`에서 바꿉니다. 새 분기 자료를 쓰면 `asOf`도 고칩니다.
+성격과 문구는 `scripts/build.py`의 `TYPES`에서 바꿉니다. 새 분기 자료를 쓰면 `asOf`도 고칩니다(`build.py`와 `build_names.py`).
 
 ## 성격을 정하는 방법
 
