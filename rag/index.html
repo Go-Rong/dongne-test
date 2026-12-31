@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문서 질문 도우미 | 동네 성격 테스트</title>
+<style>
+body { max-width: 640px; margin: 0 auto; padding: 32px 20px; font: 17px/1.6 "Noto Sans KR", "Malgun Gothic", sans-serif; color: #222; background: #fff; }
+h1 { font-size: 26px; } form { display: flex; gap: 8px; }
+input { flex: 1; min-width: 0; font: inherit; padding: 10px 12px; border: 1px solid #888; border-radius: 6px; }
+button { font: inherit; padding: 10px 16px; border: 0; border-radius: 6px; background: #1d4f91; color: #fff; cursor: pointer; }
+#out { margin-top: 24px; } #out .answer { font-size: 19px; } #out .src, .note { font-size: 15px; color: #555; }
+</style>
+</head>
+<body>
+<h1>서비스에 대해 물어보세요</h1>
+<form id="f"><input id="q" aria-label="질문" autocomplete="off" placeholder="예: 성격은 어떻게 정해요?"><button>질문하기</button></form>
+<div id="out" aria-live="polite"></div>
+<p class="note">서비스 문서에서 찾은 문장만 보여 줘요. 입력한 내용은 저장하거나 보내지 않아요.</p>
+<script src="docs.js"></script>
+<script src="rag.js"></script>
+<script>
+var rag = Rag.create(RAG_DOCS, Rag.BEST), out = document.getElementById("out"), q = document.getElementById("q");
+function p(cls, text) { var e = document.createElement("p"); e.className = cls; e.textContent = text; out.appendChild(e); return e; }
+function run() {
+  var r = rag.ask(q.value); out.textContent = ""; p("answer", r.answer);
+  r.sources.forEach(function (s) { var a = document.createElement("a"); a.href = s.url; a.textContent = s.title; a.target = "_blank"; a.rel = "noopener"; p("src", "출처 " + s.id + " · " + s.version + " · ").appendChild(a); });
+}
+document.getElementById("f").addEventListener("submit", function (e) { e.preventDefault(); run(); });
+// index.html?q=질문 으로 열면 바로 답한다
+var first = new URLSearchParams(location.search).get("q"); if (first) { q.value = first; run(); }
+</script>
+</body>
+</html>
